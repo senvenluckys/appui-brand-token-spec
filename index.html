@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brand AA Token System Demo</title>
+    <link rel="stylesheet" href="./styles/main.css" />
+    <script src="./vendor/chroma.min.js"></script>
+    <script src="./tokens/brand-aa-token-system.embedded.js"></script>
+    <script defer src="./scripts/app/runtime.bundle.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div>
+            <h1 id="appTitle">Brand Token Spec</h1>
+            <p id="appSubTitle">加载中…</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="aa-badge" id="aaBadge">AA 校验：计算中…</span>
+            <span class="mode-badge" id="previewModeBadge">预览：Light</span>
+            <span class="mode-badge" id="primaryBadge">主色：#FF5A5F</span>
+            <span class="mode-badge" id="generatorModeBadge">生成：基础</span>
+            <button type="button" class="theme-toggle" id="themeToggle">切换预览到 Dark</button>
+            <button type="button" class="theme-toggle" id="modeToggleBtn">切到专业</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <aside class="preview-fixed">
+          <h2 id="previewTitle">393×852 设备预览（左侧预览区）</h2>
+          <section class="preview-size-panel" aria-label="预览尺寸切换">
+            <label class="preview-size-row preview-size-preset" for="previewSizePreset">
+              <span>预设</span>
+              <select id="previewSizePreset"></select>
+            </label>
+            <div class="preview-size-row preview-size-custom">
+              <label for="previewWidthInput">W</label>
+              <input id="previewWidthInput" type="number" min="280" max="480" step="1" value="393" />
+              <label for="previewHeightInput">H</label>
+              <input id="previewHeightInput" type="number" min="560" max="980" step="1" value="852" />
+              <button type="button" class="preview-size-apply" id="applyPreviewSizeBtn">应用</button>
+            </div>
+          </section>
+          <div class="phone-frame">
+            <div class="phone-preview" id="phonePreview" data-theme="light">
+              <div class="preview-status">
+                <span>9:41</span>
+                <span>5G · 89%</span>
+              </div>
+
+              <div class="preview-content">
+                <section class="preview-card">
+                  <h3>主操作</h3>
+                  <div class="preview-btn-row">
+                    <button class="preview-btn preview-btn-primary" type="button">Primary Button</button>
+                    <button class="preview-btn preview-btn-secondary" type="button">Secondary Button</button>
+                    <button class="preview-btn preview-btn-disabled" type="button" disabled>Disabled</button>
+                  </div>
+                </section>
+
+                <section class="preview-card">
+                  <h3>输入与状态</h3>
+                  <label class="preview-label">
+                    <span>Email</span>
+                    <input class="preview-input" type="text" value="hello@example.com" />
+                  </label>
+                  <label class="preview-label">
+                    <span>Error</span>
+                    <input class="preview-input preview-input-error" type="text" value="wrong@" />
+                  </label>
+                  <div class="preview-tags">
+                    <span class="preview-tag is-success">Success</span>
+                    <span class="preview-tag is-warning">Warning</span>
+                    <span class="preview-tag is-error">Error</span>
+                  </div>
+                </section>
+
+                <section class="preview-card">
+                  <h3>内容列表</h3>
+                  <div class="preview-list-item">
+                    <strong>List Item</strong>
+                    <span>默认态</span>
+                  </div>
+                  <div class="preview-list-item is-selected">
+                    <strong>Selected Item</strong>
+                    <span>选中态</span>
+                  </div>
+                </section>
+              </div>
+
+              <div class="preview-tabbar">
+                <span>首页</span>
+                <strong>发现</strong>
+                <span>消息</span>
+                <span>我的</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <main class="spec-main">
+          <section id="errorMount"></section>
+
+          <section class="spec-card generator-card" id="section-generator">
+            <h2>E. 颜色生成器</h2>
+            <p class="generator-desc" id="generatorDesc">
+              基础模式：仅主色生效；语义色展示默认值，切到专业后才会参与生成。
+            </p>
+            <div class="generator-grid generator-primary-grid">
+              <label class="generator-row" for="primaryHexInput">
+                <span>Primary Seed</span>
+                <input
+                  id="primaryHexInput"
+                  class="generator-input"
+                  type="text"
+                  inputmode="text"
+                  maxlength="7"
+                  autocomplete="off"
+                  spellcheck="false"
+                  value="#FF5A5F"
+                  aria-label="主色输入"
+                />
+                <span class="generator-actions">
+                  <button type="button" class="theme-toggle brand-btn" id="openPaletteBtn">调色板</button>
+                  <button type="button" class="theme-toggle brand-btn" id="applyPrimaryBtn">应用生成</button>
+                </span>
+              </label>
+            </div>
+            <div class="generator-grid generator-pro-grid" id="proFieldWrap">
+              <label class="generator-row" for="successHexInput">
+                <span>Success Seed</span>
+                <input id="successHexInput" class="generator-input" type="text" maxlength="7" value="#1F7A37" />
+                <button type="button" class="theme-toggle brand-btn open-palette-for" data-target="successHexInput">
+                  调色板
+                </button>
+              </label>
+              <label class="generator-row" for="warningHexInput">
+                <span>Warning Seed</span>
+                <input id="warningHexInput" class="generator-input" type="text" maxlength="7" value="#8A4D00" />
+                <button type="button" class="theme-toggle brand-btn open-palette-for" data-target="warningHexInput">
+                  调色板
+                </button>
+              </label>
+              <label class="generator-row" for="errorHexInput">
+                <span>Error Seed</span>
+                <input id="errorHexInput" class="generator-input" type="text" maxlength="7" value="#C8394F" />
+                <button type="button" class="theme-toggle brand-btn open-palette-for" data-target="errorHexInput">
+                  调色板
+                </button>
+              </label>
+              <label class="generator-row" for="infoHexInput">
+                <span>Info Seed</span>
+                <input id="infoHexInput" class="generator-input" type="text" maxlength="7" value="#005BBB" />
+                <button type="button" class="theme-toggle brand-btn open-palette-for" data-target="infoHexInput">
+                  调色板
+                </button>
+              </label>
+            </div>
+          </section>
+
+          <nav class="spec-anchor-nav" aria-label="规范分区导航">
+            <a href="#section-primitives">A. Primitive</a>
+            <a href="#section-roles">B. Role</a>
+            <a href="#section-matrix">C. 组件矩阵</a>
+            <a href="#section-rules">D. 规则</a>
+          </nav>
+
+          <section class="spec-card" id="section-primitives">
+            <h2>A. Primitive Token（固定双列）</h2>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th>Token</th>
+                    <th>Light</th>
+                    <th>Dark</th>
+                    <th>用途</th>
+                  </tr>
+                </thead>
+                <tbody id="rawTokenTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="spec-card" id="section-roles">
+            <h2>B. Role Token（固定双列）</h2>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th>Role Token</th>
+                    <th>Light（resolved）</th>
+                    <th>Dark（resolved）</th>
+                    <th>说明</th>
+                  </tr>
+                </thead>
+                <tbody id="semanticTokenTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="spec-card" id="section-matrix">
+            <h2>C. 组件状态矩阵（固定双列）</h2>
+            <div class="table-wrap">
+              <table class="spec-table matrix-table">
+                <thead>
+                  <tr>
+                    <th>Component</th>
+                    <th>State</th>
+                    <th>Slot</th>
+                    <th>Light（semantic → raw → hex）</th>
+                    <th>Dark（semantic → raw → hex）</th>
+                  </tr>
+                </thead>
+                <tbody id="componentMatrixBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="spec-card" id="section-rules">
+            <h2>D. 使用规则</h2>
+            <ul class="rules" id="rulesList"></ul>
+          </section>
+        </main>
+      </div>
+
+      <div class="palette-modal" id="paletteModal" hidden>
+        <div class="palette-dialog" role="dialog" aria-modal="true" aria-labelledby="paletteTitle">
+          <div class="palette-head">
+            <h2 id="paletteTitle">主色调色板</h2>
+            <button type="button" class="palette-close" id="paletteCloseBtn" aria-label="关闭调色板">关闭</button>
+          </div>
+          <p class="palette-desc">
+            选择品牌主色后，系统将自动重建 brand / role / componentMatrix 并执行 AA 4.5:1 校验。
+          </p>
+          <p class="palette-current-target" id="paletteCurrentTarget">当前字段：主色</p>
+          <div class="palette-layout">
+            <div class="palette-left-col">
+              <div class="palette-form">
+                <label class="palette-field" for="paletteHexInput">
+                  <span>主色 HEX</span>
+                  <input id="paletteHexInput" type="text" maxlength="7" value="#FF5A5F" />
+                </label>
+                <div class="palette-format-grid">
+                  <div class="palette-format-item">
+                    <span class="palette-format-label">RGB</span>
+                    <div class="palette-channel-row">
+                      <label class="palette-channel" for="paletteRgbRInput">
+                        <span>R</span>
+                        <input id="paletteRgbRInput" type="number" min="0" max="255" value="255" />
+                      </label>
+                      <label class="palette-channel" for="paletteRgbGInput">
+                        <span>G</span>
+                        <input id="paletteRgbGInput" type="number" min="0" max="255" value="90" />
+                      </label>
+                      <label class="palette-channel" for="paletteRgbBInput">
+                        <span>B</span>
+                        <input id="paletteRgbBInput" type="number" min="0" max="255" value="95" />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="palette-format-item">
+                    <span class="palette-format-label">HSL</span>
+                    <div class="palette-channel-row">
+                      <label class="palette-channel" for="paletteHslHInput">
+                        <span>H</span>
+                        <input id="paletteHslHInput" type="number" min="0" max="360" value="358" />
+                      </label>
+                      <label class="palette-channel" for="paletteHslSInput">
+                        <span>S%</span>
+                        <input id="paletteHslSInput" type="number" min="0" max="100" value="100" />
+                      </label>
+                      <label class="palette-channel" for="paletteHslLInput">
+                        <span>L%</span>
+                        <input id="paletteHslLInput" type="number" min="0" max="100" value="68" />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="palette-format-item">
+                    <span class="palette-format-label">HSV</span>
+                    <div class="palette-channel-row">
+                      <label class="palette-channel" for="paletteHsvHInput">
+                        <span>H</span>
+                        <input id="paletteHsvHInput" type="number" min="0" max="360" value="358" />
+                      </label>
+                      <label class="palette-channel" for="paletteHsvSInput">
+                        <span>S%</span>
+                        <input id="paletteHsvSInput" type="number" min="0" max="100" value="65" />
+                      </label>
+                      <label class="palette-channel" for="paletteHsvVInput">
+                        <span>V%</span>
+                        <input id="paletteHsvVInput" type="number" min="0" max="100" value="100" />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="palette-right-col">
+              <div class="rgb-slider-panel">
+                <p class="palette-section-title">RGB 滑动</p>
+                <label class="rgb-slider-row" for="paletteRgbRSlider">
+                  <span class="rgb-slider-head">
+                    <strong>R</strong>
+                    <output id="paletteRgbRSliderValue">255</output>
+                  </span>
+                  <input id="paletteRgbRSlider" type="range" min="0" max="255" value="255" />
+                </label>
+                <label class="rgb-slider-row" for="paletteRgbGSlider">
+                  <span class="rgb-slider-head">
+                    <strong>G</strong>
+                    <output id="paletteRgbGSliderValue">90</output>
+                  </span>
+                  <input id="paletteRgbGSlider" type="range" min="0" max="255" value="90" />
+                </label>
+                <label class="rgb-slider-row" for="paletteRgbBSlider">
+                  <span class="rgb-slider-head">
+                    <strong>B</strong>
+                    <output id="paletteRgbBSliderValue">95</output>
+                  </span>
+                  <input id="paletteRgbBSlider" type="range" min="0" max="255" value="95" />
+                </label>
+              </div>
+              <div class="figma-picker">
+                <div class="figma-sv-area" id="figmaSvArea" aria-label="饱和度与明度面板">
+                  <span class="figma-sv-cursor" id="figmaSvCursor" aria-hidden="true"></span>
+                </div>
+                <div class="figma-hue-track" id="figmaHueTrack" aria-label="色相滑条">
+                  <span class="figma-hue-handle" id="figmaHueHandle" aria-hidden="true"></span>
+                </div>
+                <div class="figma-current">
+                  <span>当前颜色</span>
+                  <strong id="chromaCurrentHex">#FF5A5F</strong>
+                  <span id="chromaCurrentName">暖红</span>
+                  <span class="figma-current-swatch" id="chromaCurrentSwatch" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="named-swatch-section">
+            <p class="palette-section-title">命名色卡（设计常用）</p>
+            <div class="named-swatch-grid" id="namedSwatchGrid" aria-label="命名色卡"></div>
+          </div>
+          <p class="palette-tip" id="paletteTip">支持命名色卡、RGB 滑动和 HEX/RGB/HSL/HSV 输入，所有格式会实时同步。</p>
+          <div class="palette-actions">
+            <button type="button" class="theme-toggle brand-btn" id="paletteCancelBtn">取消</button>
+            <button type="button" class="theme-toggle brand-btn" id="paletteApplyBtn">应用并生成</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
